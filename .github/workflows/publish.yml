@@ -95,8 +95,6 @@ jobs:
         #   .npmrc here before publishing.
         run: |
           [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
-          npm run lint
-          npm run build
-          npm publish --provenance
+          npm run release
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
