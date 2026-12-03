@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "description": "Connect Brana to n8n workflows",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://brana.one",
   "keywords": [
     "n8n-community-node-package"
