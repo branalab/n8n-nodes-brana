@@ -10,23 +10,29 @@ import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { actionProperties, actions, studioApi } from './actions';
 
-// The versioned entry point supplies the icon through the base description.
-// eslint-disable-next-line @n8n/community-nodes/icon-validation
-export class BranaV1 implements INodeType {
-	description: INodeTypeDescription;
+// n8n resolves version icons relative to the registered Brana.node.ts entry point.
+const icon = 'file:brana.svg' as const;
+export const baseDescription = {
+	displayName: 'Brana',
+	name: 'brana',
+	group: ['output'],
+	description: 'Connect to your company knowledge in Brana',
+	icon,
+} satisfies Omit<INodeTypeBaseDescription, 'defaultVersion'>;
 
-	constructor(baseDescription: INodeTypeBaseDescription) {
-		this.description = {
-			...baseDescription,
-			version: 1,
-			defaults: { name: 'Brana' },
-			inputs: [NodeConnectionTypes.Main],
-			outputs: [NodeConnectionTypes.Main],
-			usableAsTool: true,
-			credentials: [{ name: 'branaApi', required: true }],
-			properties: actionProperties,
-		};
-	}
+export class BranaV1 implements INodeType {
+	description: INodeTypeDescription = {
+		...baseDescription,
+		icon,
+		version: 1,
+		subtitle: '={{$parameter["operation"]}}',
+		defaults: { name: 'Brana' },
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
+		usableAsTool: true,
+		credentials: [{ name: 'branaApi', required: true }],
+		properties: actionProperties,
+	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
 		const items = this.getInputData();
