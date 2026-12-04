@@ -43,17 +43,51 @@
       }
     },
     {
-      "id": "brana2",
-      "name": "Brana Read",
-      "type": "n8n-nodes-brana.brana",
-      "typeVersion": 1,
+      "id": "has-match",
+      "name": "Search Found a File",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
         720,
         0
       ],
       "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-file-path",
+              "leftValue": "={{ $json.result?.find(item => item.listType === 'file' && item.filePath)?.filePath ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "brana2",
+      "name": "Brana Read",
+      "type": "n8n-nodes-brana.brana",
+      "typeVersion": 1,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
         "operation": "read_file",
-        "path": "/handbook.md",
+        "path": "={{ $json.result?.find(item => item.listType === 'file' && item.filePath)?.filePath ?? '' }}",
         "options": {
           "blockIndex": 0
         }
@@ -87,11 +121,23 @@
       "main": [
         [
           {
-            "node": "Brana Read",
+            "node": "Search Found a File",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Search Found a File": {
+      "main": [
+        [
+          {
+            "node": "Brana Read",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

@@ -9,7 +9,66 @@ type Action = {
 	fields: INodeProperties[];
 };
 
+const queryFile: INodeProperties = {
+	displayName: 'File Path',
+	name: 'path',
+	type: 'string',
+	default: '',
+	required: true,
+};
+
+const outputFormat: INodeProperties = {
+	displayName: 'Output Format',
+	name: 'output_format',
+	type: 'options',
+	options: [
+		{ name: 'CSV', value: 'csv' },
+		{ name: 'JSON', value: 'json' },
+		{ name: 'List', value: 'list' },
+		{ name: 'Table', value: 'table' },
+	],
+	default: 'json',
+};
+
 export const actions: Record<string, Action> = {
+	query_json_describe: {
+		name: 'Describe JSON',
+		path: '/query/json/describe',
+		method: 'POST',
+		fields: [queryFile],
+	},
+	query_describe: {
+		name: 'Describe Spreadsheet',
+		path: '/query/spreadsheet/describe',
+		method: 'POST',
+		fields: [queryFile],
+	},
+	query_run_jsonata: {
+		name: 'Run JSONata Query',
+		path: '/query/json/run',
+		method: 'POST',
+		fields: [
+			queryFile,
+			{
+				displayName: 'Expression',
+				name: 'expression',
+				type: 'string',
+				default: '',
+				required: true,
+			},
+			outputFormat,
+		],
+	},
+	query_run_sql: {
+		name: 'Run SQL Query',
+		path: '/query/spreadsheet/run',
+		method: 'POST',
+		fields: [
+			queryFile,
+			{ displayName: 'SQL', name: 'sql', type: 'string', default: '', required: true },
+			outputFormat,
+		],
+	},
 	whoami: { name: 'Get Identity', path: '/identity', method: 'GET', fields: [] },
 	search: {
 		name: 'Search Knowledge',
@@ -65,7 +124,9 @@ export const actionProperties: INodeProperties[] = [
 		name: 'operation',
 		type: 'options',
 		noDataExpression: true,
-		options: Object.entries(actions).map(([value, { name }]) => ({ name, value, action: name })),
+		options: Object.entries(actions)
+			.map(([value, { name }]) => ({ name, value, action: name }))
+			.sort((a, b) => a.name.localeCompare(b.name)),
 		default: 'search',
 	},
 	...Object.entries(actions).flatMap(([name, { fields }]) => {
